@@ -1,6 +1,7 @@
 ---
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
+import '../styles/linear-education.css';
 
 const { dict } = Astro.props;
 const edu = dict.education;
@@ -10,23 +11,14 @@ function renderInline(tex) {
 }
 
 const mainFormulaHtml = katex.renderToString(
-  'y - y_A = \\frac{y_B - y_A}{x_B - x_A} (x - x_A)',
+  'y = y_1 + \\frac{y_2 - y_1}{x_2 - x_1}(x - x_1)',
   { displayMode: true, throwOnError: true }
 );
 
 const math = {
-  p1Val: renderInline('100 \\text{ kPa}'),
-  t1Val: renderInline('99.61 ^\\circ\\text{C}'),
-  pair1: renderInline('P_1, T_1'),
-  p2Val: renderInline('150 \\text{ kPa}'),
-  t2Val: renderInline('111.35 ^\\circ\\text{C}'),
-  pair2: renderInline('P_2, T_2'),
-  pcVal: renderInline('125 \\text{ kPa}'),
-  pcSym: renderInline('P_C'),
-  resultVal: renderInline('105.48 ^\\circ\\text{C}'),
-  pointA: renderInline('A(x_A, y_A)'),
-  pointB: renderInline('B(x_B, y_B)'),
-  pointC: renderInline('C'),
+  pointA: renderInline('P_1(x_1, y_1)'),
+  pointB: renderInline('P_2(x_2, y_2)'),
+  pointC: renderInline('P(x, y)'),
   varX: renderInline('x'),
   varY: renderInline('y'),
 };
@@ -39,34 +31,60 @@ const math = {
     {edu.p1Before}<strong>{edu.p1Strong1}</strong>{edu.p1Middle}<strong>{edu.p1Strong2}</strong>{edu.p1After}
   </p>
 
-  <div class="bg-secundario bloque-ejemplo">
-    <p><strong>{edu.exampleTitle}</strong></p>
-    <p>
-      {edu.exampleParts.prefix}<Fragment set:html={math.p1Val} />{edu.exampleParts.mid1}<Fragment set:html={math.t1Val} /> (<Fragment set:html={math.pair1} />){edu.exampleParts.mid2}<Fragment set:html={math.p2Val} />{edu.exampleParts.mid3}<Fragment set:html={math.t2Val} /> (<Fragment set:html={math.pair2} />){edu.exampleParts.mid4}<Fragment set:html={math.pcVal} /> (<Fragment set:html={math.pcSym} />){edu.exampleParts.suffix}
-    </p>
-    <p class="ejemplo-resultado">
-      {edu.exampleParts.resultLabel}<Fragment set:html={math.resultVal} />
-    </p>
+  <div class="edu-grid">
+    <div class="caja-formula-panel">
+      <p class="bloque-etiqueta">{edu.eqTitle}</p>
+      <div class="caja-formula" id="formula-latex" set:html={mainFormulaHtml} />
+      <p class="formula-leyenda">
+        {edu.whereLabel} <strong><Fragment set:html={math.varX} /></strong> {edu.isLabel}{' '}
+        <span class="lbl-x text-bold">X</span> {edu.andLabel}{' '}
+        <strong><Fragment set:html={math.varY} /></strong> {edu.isLabel}{' '}
+        <span class="lbl-y text-bold">Y</span>.
+      </p>
+    </div>
+
+    <div class="bloque-ejemplo">
+      <p class="bloque-etiqueta">{edu.exampleTitle}</p>
+      <p>{edu.exampleCaption}</p>
+      <table class="tabla-ejemplo">
+        <thead>
+          <tr>
+            <th>{edu.exampleColPoint}</th>
+            <th>{edu.exampleColPressure}</th>
+            <th>{edu.exampleColTemp}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>P₁</td>
+            <td>100</td>
+            <td>99.61</td>
+          </tr>
+          <tr class="fila-ejemplo-res">
+            <td>{edu.exampleTargetTag}</td>
+            <td>125</td>
+            <td>105.48</td>
+          </tr>
+          <tr>
+            <td>P₂</td>
+            <td>150</td>
+            <td>111.35</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
   <p>
     {edu.p2Parts.prefix}<Fragment set:html={math.pointA} />{edu.p2Parts.mid1}<Fragment set:html={math.pointB} />{edu.p2Parts.mid2}<Fragment set:html={math.pointC} />{edu.p2Parts.suffix}
   </p>
 
-  <p><strong>{edu.eqTitle}</strong></p>
-  <div class="caja-formula" id="formula-latex" set:html={mainFormulaHtml} />
-
-  <p class="texto-centrado">
-    {edu.whereLabel} <strong><Fragment set:html={math.varX} /></strong> {edu.isLabel}{' '}
-    <span class="lbl-x text-bold">X</span> {edu.andLabel}{' '}
-    <strong><Fragment set:html={math.varY} /></strong> {edu.isLabel}{' '}
-    <span class="lbl-y text-bold">Y</span>.
-  </p>
-
-  <h3>{edu.useCaseTitle}</h3>
-  <ul class="lista-pasos">
-    {edu.useCases.map((item) => (
-      <li>{item}</li>
-    ))}
-  </ul>
+  <div class="edu-usos">
+    <h3>{edu.useCaseTitle}</h3>
+    <ul class="lista-pasos">
+      {edu.useCases.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+  </div>
 </section>

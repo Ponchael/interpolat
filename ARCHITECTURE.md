@@ -25,17 +25,24 @@ Este documento define las reglas innegociables de diseño, arquitectura, calidad
 
 ## 3. Arquitectura Modular y Límites de Tamaño
 
-El código fuente a partir del Bloque 1 debe respetar una separación estricta por responsabilidades:
+El código fuente debe respetar una separación estricta por responsabilidades:
 
-- `src/math/` — Motores matemáticos y validaciones puras (sin dependencias del DOM ni efectos secundarios; fácilmente testeables).
-- `src/scripts/` — Controladores de interactividad en navegador (enlace DOM, eventos, gráficas, exportación).
-- `src/components/` — Componentes Astro reutilizables (cabecera, pie, tarjetas de herramienta, bloques educativos).
-- `src/layouts/` — Plantillas de página base (head SEO, estructura de 3 columnas, navegación).
-- `src/i18n/` — Diccionarios de traducción y utilidades de rutas por idioma.
-- `src/styles/` — Tokens de diseño, estilos base y hojas modulares por componente/vista.
+- `src/math/` — Motores matemáticos y validaciones puras sin dependencias del DOM (`linear.js`: interpolación/extrapolación, normalización de coma decimal, precisión `2/4/6`, sustitución, `detectTargetField`, CSV RFC 4180).
+- `src/scripts/` — Controladores modulares de interactividad en navegador:
+  - `theme.js` — Tema claro/oscuro (`data-theme="dark"`), persistencia, sincronización ARIA y evento `interpolat:themechange`.
+  - `linear-icons.js` — Fábricas SVG seguras con `createElementNS` (cero `innerHTML`).
+  - `linear-chart.js` — Gráficas Chart.js (tramo conocido sólido + extrapolación punteada + repintado en vivo con `update('none')`).
+  - `linear-controls.js` — Editor inline de ejes, exportación CSV RFC 4180 y copiado al portapapeles.
+  - `linear-storage.js` — Persistencia de sesión validada en `sessionStorage` (`interpolat_linear_session_v1`) que sobrevive a `F5` y al cambio de idioma `EN ↔ ES`.
+  - `linear-ui.js` — Tarjeta de resultado, indicador objetivo, sustitución matemática HTML/CSS sin KaTeX JS en cliente y filas del historial.
+  - `linear-app.js` — Orquestación principal de estado y eventos.
+- `src/components/` — Componentes Astro reutilizables (`LinearCalculator.astro`, `LinearEducation.astro`, `LegalPage.astro`).
+- `src/layouts/` — Plantillas base (`BaseLayout.astro`: script anti-FOUC `is:inline`, cabecera compacta `interpolat.`, carriles laterales limpios y metadatos SEO/hreflang).
+- `src/i18n/` — Diccionarios EN/ES con paridad de claves (`en.js`, `es.js`) y rutas (`routes.js`).
+- `src/styles/` — Hojas CSS modulares con temas claro/oscuro: `tokens.css`, `base.css`, `legal.css`, `linear-calculator.css`, `linear-result.css`, `linear-history.css`, `linear-education.css`.
 - `src/pages/` — Rutas estáticas reales por idioma y herramienta.
 
-**Tope suave por archivo:** `<= 350` líneas por archivo JS, TS o CSS. Si un módulo se aproxima o supera este límite, debe dividirse proactivamente en unidades más pequeñas y cohesivas.
+**Tope estricto por archivo:** `<= 350` líneas por archivo JS, TS, CSS o Astro en `src/`. Si un módulo se aproxima o supera este límite, debe dividirse proactivamente en unidades más pequeñas y cohesivas.
 
 ---
 

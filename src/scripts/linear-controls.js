@@ -116,3 +116,34 @@ export function downloadHistoryCsv(history, headers, filename) {
     URL.revokeObjectURL(url);
   }, 0);
 }
+
+/**
+ * Copies plain text to clipboard with fallback when navigator.clipboard is unavailable.
+ * @param {string} text
+ * @returns {Promise<boolean>}
+ */
+export async function copyTextToClipboard(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to legacy selection copy.
+    }
+  }
+
+  try {
+    const helper = document.createElement('textarea');
+    helper.value = text;
+    helper.setAttribute('readonly', '');
+    helper.style.position = 'fixed';
+    helper.style.opacity = '0';
+    document.body.appendChild(helper);
+    helper.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(helper);
+    return ok;
+  } catch {
+    return false;
+  }
+}

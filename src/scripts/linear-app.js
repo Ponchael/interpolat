@@ -1,9 +1,29 @@
-import { FIELD_IDS, solveLinearInterpolation } from '../math/linear.js';
+import {
+  DEFAULT_DECIMALS,
+  FIELD_IDS,
+  detectTargetField,
+  formatCalculationAtPrecision,
+  solveLinearInterpolation,
+} from '../math/linear.js';
 import { createLinearCharts } from './linear-chart.js';
 import {
   bindInlineVariableEditor,
+  copyTextToClipboard,
   downloadHistoryCsv,
 } from './linear-controls.js';
+import { loadLinearSession, saveLinearSession } from './linear-storage.js';
+import {
+  applyCalculatedHighlight,
+  buildHistoryRow,
+  clearCalculatedHighlight,
+  collectCalculatorDom,
+  collectRawInputs,
+  renderResultCard,
+  syncAxisTextNodes,
+  syncHistoryChrome,
+  syncPrecisionButtons,
+  updateTargetIndicator,
+} from './linear-ui.js';
 
 function readClientStrings() {
   const scriptEl = document.getElementById('linear-i18n');
@@ -17,227 +37,279 @@ function readClientStrings() {
 
 export function initLinearApp() {
   const strings = readClientStrings();
-  const mainCanvas = document.getElementById('lienzoGrafica');
-  const historyCanvas = document.getElementById('lienzoGraficaHistorial');
-  const calcButton = document.getElementById('btn-calcular');
-  const exportButton = document.getElementById('btn-exportar');
-  const historyBody = document.getElementById('cuerpo-historial');
-  const historyEmptyMsg = document.getElementById('mensaje-historial-vacio');
-  const chartEmptyMsg = document.getElementById('mensaje-vacio-grafica');
-  const errorBanner = document.getElementById('mensaje-error');
+  const dom = collectCalculatorDom();
+  if (!strings || !dom) return;
 
-  if (
-    !strings ||
-    !(mainCanvas instanceof HTMLCanvasElement) ||
-    !(historyCanvas instanceof HTMLCanvasElement) ||
-    !calcButton ||
-    !exportButton ||
-    !historyBody ||
-    !historyEmptyMsg ||
-    !chartEmptyMsg ||
-    !errorBanner
-  ) {
-    return;
-  }
-
-  const inputs = {};
-  for (const id of FIELD_IDS) {
-    const el = document.getElementById(id);
-    if (!(el instanceof HTMLInputElement)) return;
-    inputs[id] = el;
-  }
-
-  const charts = createLinearCharts(mainCanvas, historyCanvas, strings.chart);
+  const charts = createLinearCharts(dom.mainCanvas, dom.historyCanvas, strings.chart);
   const state = {
     varX: 'X',
     varY: 'Y',
+    decimals: DEFAULT_DECIMALS,
+    activeCalculation: null,
     nextEntryId: 1,
     selectedHistoryId: null,
     history: [],
+    copyTimer: null,
   };
 
-  function showError(message) {
-    errorBanner.textContent = message;
-    errorBanner.hidden = false;
+  function persistSession() {
+    saveLinearSession({
+      inputs: collectRawInputs(dom.inputs),
+      varX: state.varX,
+      varY: state.varY,
+      decimals: state.decimals,
+      activeCalculation: state.activeCalculation,
+      history: state.history,
+    });
   }
 
   function clearError() {
-    errorBanner.textContent = '';
-    errorBanner.hidden = true;
+    dom.errorBanner.textContent = '';
+    dom.errorBanner.hidden = true;
   }
 
-  function clearCalculatedHighlight() {
-    for (const id of FIELD_IDS) {
-      inputs[id].classList.remove('calculado');
-    }
+  function refreshTargetBadge() {
+    const { targetId } = detectTargetField(collectRawInputs(dom.inputs));
+    updateTargetIndicator(dom.wrappers, targetId);
   }
 
   function syncVariableLabels() {
-    document.querySelectorAll('.lbl-x').forEach((el) => {
-      el.textContent = state.varX;
-    });
-    document.querySelectorAll('.lbl-y').forEach((el) => {
-      el.textContent = state.varY;
-    });
+    syncAxisTextNodes(state.varX, state.varY);
     charts.updateMainAxisLabels(state.varX, state.varY);
+    if (state.activeCalculation) {
+      renderResultCard(dom, state.activeCalculation, state.varX, state.varY);
+    }
   }
 
   function updateSelectedRowHighlight() {
-    historyBody.querySelectorAll('tr.fila-historial').forEach((tr) => {
-      const rowId = Number(tr.dataset.entryId);
-      tr.classList.toggle('activa', rowId === state.selectedHistoryId);
+    dom.historyBody.querySelectorAll('tr.fila-historial').forEach((tr) => {
+      tr.classList.toggle('activa', Number(tr.dataset.entryId) === state.selectedHistoryId);
     });
   }
 
-  function selectHistoryEntry(entry) {
-    state.selectedHistoryId = entry.id;
-    chartEmptyMsg.hidden = true;
+  function closeComparison() {
+    state.selectedHistoryId = null;
+    dom.comparisonPanel.hidden = true;
+    charts.destroyHistory();
     updateSelectedRowHighlight();
-    charts.renderHistory(
-      entry.points,
-      entry.calculatedPoint,
-      entry.varX,
-      entry.varY
-    );
+  }
+
+  function selectHistoryEntry(entry) {
+    if (state.selectedHistoryId === entry.id && !dom.comparisonPanel.hidden) {
+      closeComparison();
+      return;
+    }
+    state.selectedHistoryId = entry.id;
+    dom.comparisonAxes.textContent = `${entry.varX} / ${entry.varY}`;
+    dom.comparisonExtrap.hidden = !entry.isExtrapolation;
+    dom.comparisonPanel.hidden = false;
+    updateSelectedRowHighlight();
+    charts.renderHistory(entry, entry.varX, entry.varY);
+  }
+
+  function loadHistoryEntry(entry) {
+    clearError();
+    clearCalculatedHighlight(dom.inputs);
+
+    state.varX = entry.varX;
+    state.varY = entry.varY;
+    const restored = formatCalculationAtPrecision(entry, state.decimals);
+    state.activeCalculation = restored;
+
+    for (const id of FIELD_IDS) dom.inputs[id].value = String(restored.values[id]);
+    applyCalculatedHighlight(dom.inputs, restored);
+    syncVariableLabels();
+    renderResultCard(dom, restored, state.varX, state.varY);
+    charts.renderMain(restored, state.varX, state.varY);
+    refreshTargetBadge();
+    persistSession();
   }
 
   function deleteHistoryEntry(entryId, rowEl) {
     const idx = state.history.findIndex((item) => item.id === entryId);
-    if (idx !== -1) {
-      state.history.splice(idx, 1);
-    }
+    if (idx !== -1) state.history.splice(idx, 1);
     rowEl.remove();
-
-    if (state.selectedHistoryId === entryId) {
-      state.selectedHistoryId = null;
-      charts.destroyHistory();
-      chartEmptyMsg.hidden = false;
-    }
-
-    if (state.history.length === 0) {
-      historyEmptyMsg.hidden = false;
-      exportButton.hidden = true;
-      charts.destroyHistory();
-      chartEmptyMsg.hidden = false;
-    }
+    if (state.selectedHistoryId === entryId) closeComparison();
+    syncHistoryChrome(dom, state.history.length === 0);
+    persistSession();
   }
 
-  function buildHistoryRow(entry) {
-    const tr = document.createElement('tr');
-    tr.className = 'fila-historial';
-    tr.dataset.entryId = String(entry.id);
-
-    const actionTd = document.createElement('td');
-    const deleteBtn = document.createElement('button');
-    deleteBtn.type = 'button';
-    deleteBtn.className = 'btn-borrar';
-    deleteBtn.title = strings.deleteRowTitle;
-    deleteBtn.setAttribute('aria-label', strings.deleteRowAria);
-    deleteBtn.textContent = '🗑️';
-    deleteBtn.addEventListener('click', (event) => {
-      event.stopPropagation();
-      deleteHistoryEntry(entry.id, tr);
-    });
-    actionTd.appendChild(deleteBtn);
-    tr.appendChild(actionTd);
-
-    for (const id of FIELD_IDS) {
-      const td = document.createElement('td');
-      td.textContent = String(entry.values[id]);
-      if (id === entry.unknownId) {
-        td.className = 'celda-calculada';
-      }
-      tr.appendChild(td);
-    }
-
-    const varsTd = document.createElement('td');
-    varsTd.className = 'celda-variables';
-    varsTd.textContent = `${entry.varX} / ${entry.varY}`;
-    tr.appendChild(varsTd);
-
-    tr.addEventListener('click', () => {
-      selectHistoryEntry(entry);
-    });
-
-    return tr;
-  }
+  const rowHandlers = {
+    onLoad: loadHistoryEntry,
+    onDelete: deleteHistoryEntry,
+    onSelect: selectHistoryEntry,
+  };
 
   function handleCalculate() {
     clearError();
-    clearCalculatedHighlight();
+    clearCalculatedHighlight(dom.inputs);
 
-    const rawInputs = {};
-    for (const id of FIELD_IDS) {
-      rawInputs[id] = inputs[id].value;
-    }
-
-    const result = solveLinearInterpolation(rawInputs);
+    const result = solveLinearInterpolation(collectRawInputs(dom.inputs), state.decimals);
     if (!result.ok) {
-      const message =
-        strings.errors[result.errorCode] ?? strings.errors.INVALID_DATA;
-      showError(message);
+      dom.errorBanner.textContent = strings.errors[result.errorCode] ?? strings.errors.INVALID_DATA;
+      dom.errorBanner.hidden = false;
       return;
     }
 
-    const targetInput = inputs[result.unknownId];
-    targetInput.value = String(result.calculatedValue);
-    targetInput.classList.add('calculado');
+    state.activeCalculation = result;
+    dom.inputs[result.unknownId].value = String(result.calculatedValue);
+    applyCalculatedHighlight(dom.inputs, result);
+    renderResultCard(dom, result, state.varX, state.varY);
+    charts.renderMain(result, state.varX, state.varY);
+    refreshTargetBadge();
 
-    charts.renderMain(
-      result.points,
-      result.calculatedPoint,
-      state.varX,
-      state.varY
-    );
-
-    const entry = {
-      id: state.nextEntryId++,
-      values: { ...result.values },
-      unknownId: result.unknownId,
-      points: result.points,
-      calculatedPoint: result.calculatedPoint,
-      varX: state.varX,
-      varY: state.varY,
-    };
-
+    const entry = { ...result, id: state.nextEntryId++, varX: state.varX, varY: state.varY };
     state.history.unshift(entry);
-    historyEmptyMsg.hidden = true;
-    exportButton.hidden = false;
-    historyBody.prepend(buildHistoryRow(entry));
+    dom.historyBody.prepend(buildHistoryRow(entry, strings, rowHandlers));
+    syncHistoryChrome(dom, false);
+    persistSession();
   }
 
-  bindInlineVariableEditor(
-    'X',
-    () => state.varX,
-    (nextName) => {
-      state.varX = nextName;
-      syncVariableLabels();
-    }
-  );
-  bindInlineVariableEditor(
-    'Y',
-    () => state.varY,
-    (nextName) => {
-      state.varY = nextName;
-      syncVariableLabels();
-    }
-  );
+  function handlePrecisionChange(nextDecimals) {
+    if (nextDecimals === state.decimals) return;
+    state.decimals = nextDecimals;
 
-  calcButton.addEventListener('click', handleCalculate);
-  exportButton.addEventListener('click', () => {
-    downloadHistoryCsv(
-      state.history,
-      strings.csvHeaders,
-      strings.csvFilename
-    );
+    if (!state.activeCalculation) {
+      syncPrecisionButtons(dom.precisionButtons, nextDecimals);
+      persistSession();
+      return;
+    }
+
+    const reformatted = formatCalculationAtPrecision(state.activeCalculation, nextDecimals);
+    state.activeCalculation = reformatted;
+    dom.inputs[reformatted.unknownId].value = String(reformatted.calculatedValue);
+    applyCalculatedHighlight(dom.inputs, reformatted);
+    renderResultCard(dom, reformatted, state.varX, state.varY);
+    charts.renderMain(reformatted, state.varX, state.varY);
+    persistSession();
+  }
+
+  function handleNewPoint() {
+    clearError();
+    clearCalculatedHighlight(dom.inputs);
+    dom.inputs.x3.value = '';
+    dom.inputs.y3.value = '';
+    state.activeCalculation = null;
+    dom.resultCard.hidden = true;
+    refreshTargetBadge();
+    persistSession();
+    dom.inputs.x3.focus();
+  }
+
+  function handleClearAll() {
+    clearError();
+    clearCalculatedHighlight(dom.inputs);
+    for (const id of FIELD_IDS) dom.inputs[id].value = '';
+    state.activeCalculation = null;
+    dom.resultCard.hidden = true;
+    charts.renderEmptyMain(state.varX, state.varY);
+    refreshTargetBadge();
+    persistSession();
+    dom.inputs.x1.focus();
+  }
+
+  function handleClearHistory() {
+    state.history = [];
+    dom.historyBody.replaceChildren();
+    closeComparison();
+    syncHistoryChrome(dom, true);
+    persistSession();
+  }
+
+  function handleTryExample() {
+    const ex = strings.example;
+    state.varX = ex.varX;
+    state.varY = ex.varY;
+    syncVariableLabels();
+    for (const id of FIELD_IDS) dom.inputs[id].value = ex[id];
+    refreshTargetBadge();
+    handleCalculate();
+  }
+
+  async function handleCopy() {
+    if (!state.activeCalculation) return;
+    const copied = await copyTextToClipboard(String(state.activeCalculation.calculatedValue));
+    if (!copied) return;
+    dom.copyText.textContent = strings.copiedLabel;
+    if (state.copyTimer) window.clearTimeout(state.copyTimer);
+    state.copyTimer = window.setTimeout(() => {
+      dom.copyText.textContent = strings.copyLabel;
+      state.copyTimer = null;
+    }, 1800);
+  }
+
+  function hydrateSession() {
+    const saved = loadLinearSession();
+    if (!saved) {
+      charts.renderEmptyMain(state.varX, state.varY);
+      syncHistoryChrome(dom, true);
+      refreshTargetBadge();
+      return;
+    }
+
+    state.varX = saved.varX;
+    state.varY = saved.varY;
+    state.decimals = saved.decimals;
+    state.history = saved.history;
+    state.nextEntryId = saved.history.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+
+    for (const id of FIELD_IDS) dom.inputs[id].value = saved.inputs[id];
+    syncPrecisionButtons(dom.precisionButtons, state.decimals);
+    syncVariableLabels();
+
+    dom.historyBody.replaceChildren();
+    for (const entry of state.history) {
+      dom.historyBody.appendChild(buildHistoryRow(entry, strings, rowHandlers));
+    }
+    syncHistoryChrome(dom, state.history.length === 0);
+
+    if (saved.activeCalculation) {
+      state.activeCalculation = saved.activeCalculation;
+      applyCalculatedHighlight(dom.inputs, saved.activeCalculation);
+      renderResultCard(dom, saved.activeCalculation, state.varX, state.varY);
+      charts.renderMain(saved.activeCalculation, state.varX, state.varY);
+    } else {
+      charts.renderEmptyMain(state.varX, state.varY);
+    }
+    refreshTargetBadge();
+  }
+
+  bindInlineVariableEditor('X', () => state.varX, (nextName) => {
+    state.varX = nextName;
+    syncVariableLabels();
+    persistSession();
+  });
+  bindInlineVariableEditor('Y', () => state.varY, (nextName) => {
+    state.varY = nextName;
+    syncVariableLabels();
+    persistSession();
   });
 
+  dom.calcButton.addEventListener('click', handleCalculate);
+  dom.newPointButton.addEventListener('click', handleNewPoint);
+  dom.clearAllButton.addEventListener('click', handleClearAll);
+  dom.clearHistoryButton.addEventListener('click', handleClearHistory);
+  dom.exampleButton.addEventListener('click', handleTryExample);
+  dom.copyButton.addEventListener('click', handleCopy);
+  dom.closeComparisonBtn.addEventListener('click', closeComparison);
+  dom.exportButton.addEventListener('click', () => {
+    downloadHistoryCsv(state.history, strings.csvHeaders, strings.csvFilename);
+  });
+
+  for (const btn of dom.precisionButtons) {
+    btn.addEventListener('click', () => handlePrecisionChange(Number(btn.dataset.precision)));
+  }
+
   for (const id of FIELD_IDS) {
-    inputs[id].addEventListener('input', () => {
+    dom.inputs[id].addEventListener('input', () => {
       clearError();
-      inputs[id].classList.remove('calculado');
+      clearCalculatedHighlight(dom.inputs);
+      state.activeCalculation = null;
+      dom.resultCard.hidden = true;
+      refreshTargetBadge();
+      persistSession();
     });
-    inputs[id].addEventListener('keydown', (event) => {
+    dom.inputs[id].addEventListener('keydown', (event) => {
       if (event.key === 'Enter') {
         event.preventDefault();
         handleCalculate();
@@ -245,7 +317,8 @@ export function initLinearApp() {
     });
   }
 
-  charts.renderEmptyMain(state.varX, state.varY);
+  window.addEventListener('interpolat:themechange', () => charts.refreshTheme());
+  hydrateSession();
 }
 
 if (document.readyState === 'loading') {
