@@ -1,0 +1,19 @@
+{
+  "name": "interpolat",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
+    "astro": "7.5.3",
+    "chart.js": "4.6.4",
+    "katex": "0.19.4"
+  }
+}

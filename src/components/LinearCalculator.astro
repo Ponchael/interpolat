@@ -1,0 +1,177 @@
+---
+import '../styles/linear-calculator.css';
+import '../styles/linear-history-edu.css';
+
+const { dict } = Astro.props;
+const calc = dict.calculator;
+const clientJson = JSON.stringify(calc.client);
+---
+
+<section class="layout-principal" aria-labelledby="calc-heading">
+  <div class="tarjeta">
+    <h2 id="calc-heading">{calc.calcTitle}</h2>
+    <p class="subtitulo">{calc.calcSub}</p>
+
+    <div class="tabla-interpolacion">
+      <div class="fila-cabecera">
+        <div class="celda-cabecera">
+          <span class="vista-variable" data-axis-view="X">
+            <span class="lbl-x">X</span>
+            <button
+              type="button"
+              class="btn-editar"
+              data-axis-edit="X"
+              title={calc.editVarTitleX}
+              aria-label={calc.editVarTitleX}
+            >
+              ✏️
+            </button>
+          </span>
+          <span class="editor-variable" data-axis-editor="X" hidden>
+            <input
+              type="text"
+              class="input-variable"
+              data-axis-input="X"
+              maxlength="32"
+              aria-label={calc.editVarTitleX}
+            />
+            <button
+              type="button"
+              class="btn-var-accion btn-var-confirmar"
+              data-axis-confirm="X"
+              title={calc.confirmVarLabel}
+              aria-label={calc.confirmVarLabel}
+            >
+              ✓
+            </button>
+            <button
+              type="button"
+              class="btn-var-accion btn-var-cancelar"
+              data-axis-cancel="X"
+              title={calc.cancelVarLabel}
+              aria-label={calc.cancelVarLabel}
+            >
+              ✕
+            </button>
+          </span>
+        </div>
+
+        <div class="celda-cabecera">
+          <span class="vista-variable" data-axis-view="Y">
+            <span class="lbl-y">Y</span>
+            <button
+              type="button"
+              class="btn-editar"
+              data-axis-edit="Y"
+              title={calc.editVarTitleY}
+              aria-label={calc.editVarTitleY}
+            >
+              ✏️
+            </button>
+          </span>
+          <span class="editor-variable" data-axis-editor="Y" hidden>
+            <input
+              type="text"
+              class="input-variable"
+              data-axis-input="Y"
+              maxlength="32"
+              aria-label={calc.editVarTitleY}
+            />
+            <button
+              type="button"
+              class="btn-var-accion btn-var-confirmar"
+              data-axis-confirm="Y"
+              title={calc.confirmVarLabel}
+              aria-label={calc.confirmVarLabel}
+            >
+              ✓
+            </button>
+            <button
+              type="button"
+              class="btn-var-accion btn-var-cancelar"
+              data-axis-cancel="Y"
+              title={calc.cancelVarLabel}
+              aria-label={calc.cancelVarLabel}
+            >
+              ✕
+            </button>
+          </span>
+        </div>
+      </div>
+
+      <div class="fila-datos">
+        <input type="number" step="any" id="x1" aria-label={`${calc.inputLabelPrefix} X1`} />
+        <input type="number" step="any" id="y1" aria-label={`${calc.inputLabelPrefix} Y1`} />
+      </div>
+      <div class="fila-datos">
+        <input type="number" step="any" id="x2" aria-label={`${calc.inputLabelPrefix} X2`} />
+        <input type="number" step="any" id="y2" aria-label={`${calc.inputLabelPrefix} Y2`} />
+      </div>
+      <div class="fila-datos">
+        <input type="number" step="any" id="x3" aria-label={`${calc.inputLabelPrefix} X3`} />
+        <input type="number" step="any" id="y3" aria-label={`${calc.inputLabelPrefix} Y3`} />
+      </div>
+    </div>
+
+    <div id="mensaje-error" class="alerta-inline" role="alert" aria-live="polite" hidden></div>
+
+    <button type="button" id="btn-calcular" class="btn-calcular">
+      {calc.btnCalc}
+    </button>
+  </div>
+
+  <div class="tarjeta">
+    <div class="grafica-wrapper">
+      <canvas id="lienzoGrafica"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="layout-principal" aria-labelledby="hist-heading">
+  <div class="tarjeta tarjeta-scroll">
+    <h2 id="hist-heading">
+      <span>{calc.histTitle}</span>
+      <span class="ayuda-clic">{calc.histHelp}</span>
+    </h2>
+
+    <div class="contenedor-tabla">
+      <table id="tabla-historial">
+        <thead>
+          <tr>
+            <th class="col-accion" aria-label={calc.client.deleteRowTitle}></th>
+            <th>X₁</th>
+            <th>Y₁</th>
+            <th>X₂</th>
+            <th>Y₂</th>
+            <th>X₃</th>
+            <th>Y₃</th>
+            <th>{calc.colVars}</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpo-historial"></tbody>
+      </table>
+    </div>
+
+    <div id="mensaje-historial-vacio" class="mensaje-vacio">
+      {calc.histEmpty}
+    </div>
+
+    <button type="button" id="btn-exportar" class="btn-exportar" hidden>
+      {calc.btnExport}
+    </button>
+  </div>
+
+  <div class="tarjeta bg-secundario">
+    <div class="grafica-wrapper">
+      <canvas id="lienzoGraficaHistorial"></canvas>
+      <div id="mensaje-vacio-grafica" class="mensaje-flotante">
+        {calc.chartEmpty}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="linear-i18n" set:html={clientJson}></script>
+<script>
+  import '../scripts/linear-app.js';
+</script>

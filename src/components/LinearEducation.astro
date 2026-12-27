@@ -1,0 +1,72 @@
+---
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
+
+const { dict } = Astro.props;
+const edu = dict.education;
+
+function renderInline(tex) {
+  return katex.renderToString(tex, { displayMode: false, throwOnError: true });
+}
+
+const mainFormulaHtml = katex.renderToString(
+  'y - y_A = \\frac{y_B - y_A}{x_B - x_A} (x - x_A)',
+  { displayMode: true, throwOnError: true }
+);
+
+const math = {
+  p1Val: renderInline('100 \\text{ kPa}'),
+  t1Val: renderInline('99.61 ^\\circ\\text{C}'),
+  pair1: renderInline('P_1, T_1'),
+  p2Val: renderInline('150 \\text{ kPa}'),
+  t2Val: renderInline('111.35 ^\\circ\\text{C}'),
+  pair2: renderInline('P_2, T_2'),
+  pcVal: renderInline('125 \\text{ kPa}'),
+  pcSym: renderInline('P_C'),
+  resultVal: renderInline('105.48 ^\\circ\\text{C}'),
+  pointA: renderInline('A(x_A, y_A)'),
+  pointB: renderInline('B(x_B, y_B)'),
+  pointC: renderInline('C'),
+  varX: renderInline('x'),
+  varY: renderInline('y'),
+};
+---
+
+<section class="tarjeta zona-educativa" id="zona-educativa" aria-labelledby="edu-heading">
+  <h2 id="edu-heading">{edu.title}</h2>
+
+  <p>
+    {edu.p1Before}<strong>{edu.p1Strong1}</strong>{edu.p1Middle}<strong>{edu.p1Strong2}</strong>{edu.p1After}
+  </p>
+
+  <div class="bg-secundario bloque-ejemplo">
+    <p><strong>{edu.exampleTitle}</strong></p>
+    <p>
+      {edu.exampleParts.prefix}<Fragment set:html={math.p1Val} />{edu.exampleParts.mid1}<Fragment set:html={math.t1Val} /> (<Fragment set:html={math.pair1} />){edu.exampleParts.mid2}<Fragment set:html={math.p2Val} />{edu.exampleParts.mid3}<Fragment set:html={math.t2Val} /> (<Fragment set:html={math.pair2} />){edu.exampleParts.mid4}<Fragment set:html={math.pcVal} /> (<Fragment set:html={math.pcSym} />){edu.exampleParts.suffix}
+    </p>
+    <p class="ejemplo-resultado">
+      {edu.exampleParts.resultLabel}<Fragment set:html={math.resultVal} />
+    </p>
+  </div>
+
+  <p>
+    {edu.p2Parts.prefix}<Fragment set:html={math.pointA} />{edu.p2Parts.mid1}<Fragment set:html={math.pointB} />{edu.p2Parts.mid2}<Fragment set:html={math.pointC} />{edu.p2Parts.suffix}
+  </p>
+
+  <p><strong>{edu.eqTitle}</strong></p>
+  <div class="caja-formula" id="formula-latex" set:html={mainFormulaHtml} />
+
+  <p class="texto-centrado">
+    {edu.whereLabel} <strong><Fragment set:html={math.varX} /></strong> {edu.isLabel}{' '}
+    <span class="lbl-x text-bold">X</span> {edu.andLabel}{' '}
+    <strong><Fragment set:html={math.varY} /></strong> {edu.isLabel}{' '}
+    <span class="lbl-y text-bold">Y</span>.
+  </p>
+
+  <h3>{edu.useCaseTitle}</h3>
+  <ul class="lista-pasos">
+    {edu.useCases.map((item) => (
+      <li>{item}</li>
+    ))}
+  </ul>
+</section>

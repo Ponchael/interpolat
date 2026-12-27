@@ -61,9 +61,12 @@ El código fuente a partir del Bloque 1 debe respetar una separación estricta p
 
 ## 6. SEO, Rendimiento e Idiomas
 
-- **URLs estáticas reales por herramienta e idioma (ES / EN):** No depender de parámetros query (`?lang=en`) para indexar traducciones; cada idioma y herramienta debe compilar a su propia ruta estática.
-- **Metadatos completos y únicos por página:** `<title>`, `<meta name="description">`, `<link rel="canonical">`, Open Graph y etiquetas `hreflang` (`es`, `en`, `x-default`) apuntando siempre al dominio real `https://interpolat.com`.
-- **Artefactos SEO en build:** `robots.txt` y `sitemap.xml` generados automáticamente durante el build estático.
+- **URLs estáticas reales por herramienta e idioma (EN / ES):** No depender de parámetros query (`?lang=en`) para indexar traducciones; cada idioma y herramienta debe compilar a su propia ruta estática con barra final consistente (`trailingSlash: 'always'`).
+- **Convención oficial de idiomas y rutas:**
+  - **Inglés (`en`) en la raíz (`/`) como `x-default`:** `/`, `/privacy/`, `/terms/`, `/contact/` (y futuras herramientas en `/<tool-slug>/`).
+  - **Español (`es`) bajo el prefijo `/es/`:** `/es/`, `/es/privacidad/`, `/es/terminos/`, `/es/contacto/` (y futuras herramientas en `/es/<slug-herramienta>/`).
+- **Metadatos completos y únicos por página:** `<title>`, `<meta name="description">`, `<link rel="canonical">`, Open Graph y etiquetas `hreflang` (`en`, `es`, `x-default` apuntando a la ruta equivalente en inglés) siempre sobre el dominio real `https://interpolat.com`.
+- **Artefactos SEO en build:** `robots.txt` y `sitemap-index.xml` / `sitemap-0.xml` generados automáticamente durante el build estático.
 - **Activos ligeros:** Favicons e imágenes optimizados en tamaño y dimensiones (evitar PNG gigantes de cientos de KB; preferir SVG/WebP o PNG/ICO ligeros).
 
 ---

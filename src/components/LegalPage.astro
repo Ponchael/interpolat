@@ -1,0 +1,42 @@
+---
+const { dict, pageKey } = Astro.props;
+const content = dict.legal[pageKey];
+---
+
+{pageKey === 'contact' ? (
+  <section class="tarjeta tarjeta-contacto">
+    <h2>{content.subheading}</h2>
+    <p class="contacto-lead">{content.lead}</p>
+    <p>{content.prompt}</p>
+    <div class="caja-correo">
+      <a href={`mailto:${content.email}`}>{content.email}</a>
+    </div>
+    <p class="contacto-respuesta">{content.responseTime}</p>
+  </section>
+) : (
+  <article class="tarjeta tarjeta-legal">
+    <h2>{content.subheading}</h2>
+    <p>
+      {content.introBefore}<strong>{content.introStrong}</strong>{content.introAfter}
+    </p>
+
+    {content.sections.map((section) => (
+      <section>
+        <h3>{section.title}</h3>
+        {section.leadStrong ? (
+          <p>
+            <strong>{section.leadStrong}</strong>{section.body}
+          </p>
+        ) : section.bodyStrong ? (
+          <p>
+            {section.bodyBefore}<strong>{section.bodyStrong}</strong>{section.bodyAfter}
+          </p>
+        ) : (
+          <p>{section.body}</p>
+        )}
+      </section>
+    ))}
+
+    <p class="legal-actualizacion">{content.updated}</p>
+  </article>
+)}

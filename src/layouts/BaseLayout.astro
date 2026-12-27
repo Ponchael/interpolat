@@ -1,0 +1,103 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import { getPageUrls, ROUTES } from '../i18n/routes.js';
+
+const { dict, pageKey, heading, isLegal = false } = Astro.props;
+const seo = dict.seo[pageKey];
+const urls = getPageUrls(pageKey, dict.lang);
+const homePath = ROUTES.home[dict.lang];
+const privacyPath = ROUTES.privacy[dict.lang];
+const termsPath = ROUTES.terms[dict.lang];
+const contactPath = ROUTES.contact[dict.lang];
+---
+
+<!DOCTYPE html>
+<html lang={dict.lang}>
+  <head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-EH3F5YXLY6"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-EH3F5YXLY6');
+    </script>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    <link rel="canonical" href={urls.canonicalUrl} />
+
+    <link rel="alternate" hreflang="en" href={urls.enUrl} />
+    <link rel="alternate" hreflang="es" href={urls.esUrl} />
+    <link rel="alternate" hreflang="x-default" href={urls.xDefaultUrl} />
+
+    <meta property="og:title" content={seo.ogTitle} />
+    <meta property="og:description" content={seo.ogDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={urls.canonicalUrl} />
+    <meta property="og:locale" content={dict.ogLocale} />
+    <meta property="og:site_name" content={dict.siteName} />
+
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <div class="contenedor-global">
+      <aside class="espacio-anuncio izquierdo" aria-hidden="true"></aside>
+
+      <main class:list={['contenido-principal', { 'contenido-legal': isLegal }]}>
+        <header class="cabecera-app">
+          <h1>{heading}</h1>
+
+          <div class="cabecera-acciones">
+            {isLegal && (
+              <a class="enlace-volver" href={homePath}>
+                {dict.backToCalculator}
+              </a>
+            )}
+            <nav class="selector-idioma" aria-label={dict.languageNavLabel}>
+              <span aria-hidden="true">🌐</span>
+              <a
+                href={urls.enPath}
+                hreflang="en"
+                aria-current={dict.lang === 'en' ? 'page' : undefined}
+              >
+                English
+              </a>
+              <span class="selector-idioma-sep" aria-hidden="true">|</span>
+              <a
+                href={urls.esPath}
+                hreflang="es"
+                aria-current={dict.lang === 'es' ? 'page' : undefined}
+              >
+                Español
+              </a>
+            </nav>
+          </div>
+        </header>
+
+        <slot />
+
+        <footer class="pie-pagina">
+          <nav aria-label={dict.siteName}>
+            <a href={privacyPath}>{dict.footer.privacy}</a>
+            <span class="pie-sep" aria-hidden="true">|</span>
+            <a href={termsPath}>{dict.footer.terms}</a>
+            <span class="pie-sep" aria-hidden="true">|</span>
+            <a href={contactPath}>{dict.footer.contact}</a>
+          </nav>
+          <p class="pie-derechos">{dict.footer.rights}</p>
+        </footer>
+      </main>
+
+      <aside class="espacio-anuncio derecho" aria-hidden="true"></aside>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LegalPage from '../components/LegalPage.astro';
+import { en } from '../i18n/en.js';
+---
+
+<BaseLayout dict={en} pageKey="privacy" heading={en.legal.privacy.heading} isLegal={true}>
+  <LegalPage dict={en} pageKey="privacy" />
+</BaseLayout>

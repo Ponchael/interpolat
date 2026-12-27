@@ -1,0 +1,260 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-sans);
+  margin: 0;
+  padding: 20px;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+/* 3-column desktop shell with clean blank ad rails (zero CLS) */
+.contenedor-global {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 900px) 1fr;
+  gap: 20px;
+  align-items: start;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.contenido-principal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.contenido-legal {
+  max-width: 800px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.espacio-anuncio {
+  min-height: 1px;
+  position: sticky;
+  top: 20px;
+}
+
+@media (max-width: 1100px) {
+  .contenedor-global {
+    grid-template-columns: 1fr;
+  }
+
+  .espacio-anuncio {
+    display: none;
+  }
+}
+
+.cabecera-app {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 30px;
+  border-bottom: 3px solid var(--color-primary);
+  padding-bottom: 10px;
+}
+
+.cabecera-app h1 {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 2.2em;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+
+.cabecera-acciones {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.enlace-volver {
+  color: var(--color-accent);
+  text-decoration: none;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.enlace-volver:hover,
+.enlace-volver:focus-visible {
+  text-decoration: underline;
+}
+
+.selector-idioma {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--color-surface);
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-control);
+  border: 1px solid var(--color-border);
+}
+
+.selector-idioma-sep {
+  color: var(--color-border-strong);
+  user-select: none;
+}
+
+.selector-idioma a {
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: 0.95em;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.selector-idioma a:hover,
+.selector-idioma a:focus-visible {
+  color: var(--color-primary);
+  background-color: var(--color-bg);
+}
+
+.selector-idioma a[aria-current='page'] {
+  color: var(--color-surface);
+  background-color: var(--color-primary);
+  font-weight: 700;
+}
+
+.tarjeta {
+  background: var(--color-surface);
+  padding: 25px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tarjeta h2 {
+  margin-top: 0;
+  color: var(--color-primary);
+  font-size: 1.4em;
+}
+
+.tarjeta h3 {
+  color: var(--color-primary);
+  font-size: 1.1em;
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+
+.tarjeta-legal p {
+  color: var(--color-text);
+  margin-top: 0;
+  margin-bottom: 14px;
+}
+
+.legal-actualizacion {
+  margin-top: 30px;
+  margin-bottom: 0;
+  font-size: 0.9em;
+  color: var(--color-text-muted);
+}
+
+.tarjeta-contacto {
+  text-align: center;
+  padding: 50px 20px;
+}
+
+.contacto-lead {
+  font-size: 1.2em;
+  color: var(--color-text-secondary);
+  margin-bottom: 30px;
+}
+
+.caja-correo {
+  background-color: var(--color-accent-bg);
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  display: inline-block;
+  margin: 20px auto 0;
+  border: 2px dashed var(--color-accent);
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.caja-correo a {
+  font-size: 1.35em;
+  font-weight: bold;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.caja-correo a:hover,
+.caja-correo a:focus-visible {
+  text-decoration: underline;
+}
+
+.contacto-respuesta {
+  margin-top: 40px;
+  margin-bottom: 0;
+  color: var(--color-text-subtle);
+}
+
+.pie-pagina {
+  text-align: center;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 2px solid var(--color-border);
+  padding-bottom: 20px;
+}
+
+.pie-pagina nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.pie-pagina a {
+  color: var(--color-primary);
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.pie-pagina a:hover,
+.pie-pagina a:focus-visible {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.pie-sep {
+  color: var(--color-border-strong);
+  user-select: none;
+}
+
+.pie-derechos {
+  color: var(--color-text-faint);
+  margin-top: 12px;
+  margin-bottom: 0;
+  font-size: 0.92em;
+}
+
+@media (max-width: 800px) {
+  body {
+    padding: 14px;
+  }
+
+  .cabecera-app {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .cabecera-app h1 {
+    font-size: 1.85em;
+  }
+}
