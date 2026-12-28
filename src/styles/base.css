@@ -1,0 +1,325 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  margin: 0;
+  padding: 12px 16px 28px;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 3-column desktop shell with clean blank ad rails (> 1100px, zero CLS) */
+.contenedor-global {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 900px) 1fr;
+  gap: 20px;
+  align-items: start;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.contenido-principal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.contenido-legal {
+  max-width: 780px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.espacio-anuncio {
+  min-height: 1px;
+  position: sticky;
+  top: 16px;
+}
+
+@media (max-width: 1100px) {
+  .contenedor-global {
+    grid-template-columns: 1fr;
+  }
+
+  .espacio-anuncio {
+    display: none;
+  }
+}
+
+/* Compact engineering header (keeps calculator above the fold) */
+.cabecera-app {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.cabecera-izq {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.marca-app {
+  display: inline-flex;
+  align-items: baseline;
+  text-decoration: none;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.marca-punto {
+  color: var(--color-accent);
+}
+
+.nav-herramientas {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 14px;
+  border-left: 1px solid var(--color-border);
+}
+
+.nav-tool-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  transition: background-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+.nav-tool-link:hover,
+.nav-tool-link:focus-visible {
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text);
+}
+
+.nav-tool-link[aria-current='page'] {
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.cabecera-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn-tema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.btn-tema:hover,
+.btn-tema:focus-visible {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text);
+  outline: none;
+}
+
+.btn-tema:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.btn-tema .icon-sun {
+  display: none;
+}
+
+[data-theme='dark'] .btn-tema .icon-sun {
+  display: block;
+}
+
+[data-theme='dark'] .btn-tema .icon-moon {
+  display: none;
+}
+
+.selector-idioma {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background-color: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+}
+
+.selector-idioma a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--color-text-secondary);
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.selector-idioma a:hover,
+.selector-idioma a:focus-visible {
+  color: var(--color-text);
+}
+
+.selector-idioma a[aria-current='page'] {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.titulo-pagina-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.titulo-pagina {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--color-text);
+  line-height: 1.25;
+}
+
+.enlace-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-accent-text);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.enlace-volver:hover,
+.enlace-volver:focus-visible {
+  text-decoration: underline;
+}
+
+/* Base card surface */
+.tarjeta {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tarjeta h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.tarjeta h3 {
+  color: var(--color-text);
+  font-size: 0.98rem;
+  font-weight: 700;
+  margin: 20px 0 8px;
+}
+
+/* Footer */
+.pie-pagina {
+  text-align: center;
+  margin-top: 28px;
+  padding: 18px 0 8px;
+  border-top: 1px solid var(--color-border);
+}
+
+.pie-pagina nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.pie-pagina a {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: color 0.15s;
+}
+
+.pie-pagina a:hover,
+.pie-pagina a:focus-visible {
+  color: var(--color-accent-text);
+  text-decoration: underline;
+}
+
+.pie-sep {
+  color: var(--color-border-strong);
+  user-select: none;
+}
+
+.pie-derechos {
+  color: var(--color-text-muted);
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 768px) {
+  body {
+    padding: 10px 12px 24px;
+  }
+
+  .nav-herramientas {
+    display: none;
+  }
+
+  .titulo-pagina {
+    font-size: 1.2rem;
+  }
+
+  .tarjeta {
+    padding: 16px;
+  }
+}

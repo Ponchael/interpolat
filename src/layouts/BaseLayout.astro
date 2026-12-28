@@ -1,0 +1,192 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import { getPageUrls, ROUTES } from '../i18n/routes.js';
+
+const { dict, pageKey, heading, isLegal = false } = Astro.props;
+const seo = dict.seo[pageKey];
+const urls = getPageUrls(pageKey, dict.lang);
+const homePath = ROUTES.home[dict.lang];
+const privacyPath = ROUTES.privacy[dict.lang];
+const termsPath = ROUTES.terms[dict.lang];
+const contactPath = ROUTES.contact[dict.lang];
+---
+
+<!DOCTYPE html>
+<html lang={dict.lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Anti-FOUC theme bootstrap before first paint -->
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-EH3F5YXLY6"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-EH3F5YXLY6');
+    </script>
+
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    <link rel="canonical" href={urls.canonicalUrl} />
+
+    <link rel="alternate" hreflang="en" href={urls.enUrl} />
+    <link rel="alternate" hreflang="es" href={urls.esUrl} />
+    <link rel="alternate" hreflang="x-default" href={urls.xDefaultUrl} />
+
+    <meta property="og:title" content={seo.ogTitle} />
+    <meta property="og:description" content={seo.ogDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={urls.canonicalUrl} />
+    <meta property="og:locale" content={dict.ogLocale} />
+    <meta property="og:site_name" content={dict.siteName} />
+
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <div class="contenedor-global">
+      <aside class="espacio-anuncio izquierdo" aria-hidden="true"></aside>
+
+      <main class:list={['contenido-principal', { 'contenido-legal': isLegal }]}>
+        <header class="cabecera-app">
+          <div class="cabecera-izq">
+            <a class="marca-app" href={homePath}>
+              interpolat<span class="marca-punto">.</span>
+            </a>
+
+            <nav class="nav-herramientas" aria-label={dict.toolsNavLabel}>
+              <a
+                class="nav-tool-link"
+                href={homePath}
+                aria-current={pageKey === 'home' ? 'page' : undefined}
+              >
+                {dict.linearToolNavLabel}
+              </a>
+            </nav>
+          </div>
+
+          <div class="cabecera-acciones">
+            <button
+              type="button"
+              id="btn-theme-toggle"
+              class="btn-tema"
+              aria-pressed="false"
+              aria-label={dict.theme.toDark}
+              title={dict.theme.toDark}
+              data-label-dark={dict.theme.toDark}
+              data-label-light={dict.theme.toLight}
+            >
+              <svg
+                class="icon-moon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+              </svg>
+              <svg
+                class="icon-sun"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+              </svg>
+            </button>
+
+            <nav class="selector-idioma" aria-label={dict.languageNavLabel}>
+              <a
+                href={urls.enPath}
+                hreflang="en"
+                aria-current={dict.lang === 'en' ? 'page' : undefined}
+              >
+                EN
+              </a>
+              <a
+                href={urls.esPath}
+                hreflang="es"
+                aria-current={dict.lang === 'es' ? 'page' : undefined}
+              >
+                ES
+              </a>
+            </nav>
+          </div>
+        </header>
+
+        <div class="titulo-pagina-bar">
+          <h1 class="titulo-pagina">{heading}</h1>
+          {isLegal && (
+            <a class="enlace-volver" href={homePath}>
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M19 12H5m6 6-6-6 6-6" />
+              </svg>
+              <span>{dict.backToCalculator}</span>
+            </a>
+          )}
+        </div>
+
+        <slot />
+
+        <footer class="pie-pagina">
+          <nav aria-label={dict.siteName}>
+            <a href={privacyPath}>{dict.footer.privacy}</a>
+            <span class="pie-sep" aria-hidden="true">|</span>
+            <a href={termsPath}>{dict.footer.terms}</a>
+            <span class="pie-sep" aria-hidden="true">|</span>
+            <a href={contactPath}>{dict.footer.contact}</a>
+          </nav>
+          <p class="pie-derechos">{dict.footer.rights}</p>
+        </footer>
+      </main>
+
+      <aside class="espacio-anuncio derecho" aria-hidden="true"></aside>
+    </div>
+
+    <script>
+      import '../scripts/theme.js';
+    </script>
+  </body>
+</html>

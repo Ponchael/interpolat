@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LinearCalculator from '../components/LinearCalculator.astro';
+import LinearEducation from '../components/LinearEducation.astro';
+import { en } from '../i18n/en.js';
+---
+
+<BaseLayout dict={en} pageKey="home" heading={en.calculator.mainTitle}>
+  <LinearCalculator dict={en} />
+  <LinearEducation dict={en} />
+</BaseLayout>

@@ -1,0 +1,141 @@
+:root {
+  color-scheme: light;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono',
+    Menlo, monospace;
+
+  /* Surfaces */
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #f1f5f9;
+  --color-surface-hover: #f1f5f9;
+  --color-input-bg: #ffffff;
+
+  /* Borders */
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+
+  /* Typography */
+  --color-text: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+
+  /* Technical blue accent */
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
+  --color-accent-text: #1d4ed8;
+  --color-accent-soft: rgba(37, 99, 235, 0.08);
+  --color-accent-border: rgba(37, 99, 235, 0.35);
+  --color-on-accent: #ffffff;
+
+  /* Emerald accent — strictly for calculated results */
+  --color-result: #059669;
+  --color-result-hover: #047857;
+  --color-result-soft: rgba(5, 150, 105, 0.09);
+  --color-result-border: rgba(5, 150, 105, 0.36);
+
+  /* Amber accent — extrapolation badge & dashed segment */
+  --color-warning: #d97706;
+  --color-warning-text: #b45309;
+  --color-warning-soft: rgba(217, 119, 6, 0.12);
+  --color-warning-border: rgba(217, 119, 6, 0.36);
+
+  /* Danger */
+  --color-danger: #dc2626;
+  --color-danger-text: #b91c1c;
+  --color-danger-soft: rgba(220, 38, 38, 0.08);
+  --color-danger-border: rgba(220, 38, 38, 0.32);
+
+  /* Radii & Shadows */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-pill: 9999px;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04),
+    0 4px 12px rgba(15, 23, 42, 0.03);
+  --shadow-focus: 0 0 0 3px rgba(37, 99, 235, 0.18);
+
+  /* Chart.js dynamic theme tokens */
+  --chart-grid: rgba(148, 163, 184, 0.25);
+  --chart-axis-border: #cbd5e1;
+  --chart-tick: #475569;
+  --chart-axis-title: #0f172a;
+  --chart-legend: #334155;
+  --chart-line-known: #2563eb;
+  --chart-line-extrap: #d97706;
+  --chart-point-known: #2563eb;
+  --chart-point-calc: #059669;
+  --chart-point-extrap: #d97706;
+  --chart-tooltip-bg: #0f172a;
+  --chart-tooltip-text: #f8fafc;
+  --chart-tooltip-border: #334155;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --color-bg: #0b1120;
+  --color-surface: #111827;
+  --color-surface-elevated: #1e293b;
+  --color-surface-hover: #1e293b;
+  --color-input-bg: #0f172a;
+
+  /* Borders */
+  --color-border: #334155;
+  --color-border-strong: #475569;
+
+  /* Typography */
+  --color-text: #f8fafc;
+  --color-text-secondary: #94a3b8;
+  --color-text-muted: #64748b;
+
+  /* Luminous technical blue accent */
+  --color-accent: #3b82f6;
+  --color-accent-hover: #60a5fa;
+  --color-accent-text: #60a5fa;
+  --color-accent-soft: rgba(59, 130, 246, 0.16);
+  --color-accent-border: rgba(96, 165, 250, 0.45);
+  --color-on-accent: #ffffff;
+
+  /* Emerald accent — strictly for calculated results */
+  --color-result: #34d399;
+  --color-result-hover: #10b981;
+  --color-result-soft: rgba(52, 211, 153, 0.13);
+  --color-result-border: rgba(52, 211, 153, 0.42);
+
+  /* Amber accent — extrapolation badge & dashed segment */
+  --color-warning: #fbbf24;
+  --color-warning-text: #fbbf24;
+  --color-warning-soft: rgba(251, 191, 36, 0.14);
+  --color-warning-border: rgba(251, 191, 36, 0.42);
+
+  /* Danger */
+  --color-danger: #f87171;
+  --color-danger-text: #fca5a5;
+  --color-danger-soft: rgba(248, 113, 113, 0.14);
+  --color-danger-border: rgba(248, 113, 113, 0.38);
+
+  /* Shadows */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35),
+    0 6px 16px rgba(0, 0, 0, 0.22);
+  --shadow-focus: 0 0 0 3px rgba(59, 130, 246, 0.28);
+
+  /* Chart.js dynamic theme tokens */
+  --chart-grid: rgba(148, 163, 184, 0.16);
+  --chart-axis-border: #334155;
+  --chart-tick: #94a3b8;
+  --chart-axis-title: #f8fafc;
+  --chart-legend: #cbd5e1;
+  --chart-line-known: #60a5fa;
+  --chart-line-extrap: #fbbf24;
+  --chart-point-known: #60a5fa;
+  --chart-point-calc: #34d399;
+  --chart-point-extrap: #fbbf24;
+  --chart-tooltip-bg: #1e293b;
+  --chart-tooltip-text: #f8fafc;
+  --chart-tooltip-border: #475569;
+}

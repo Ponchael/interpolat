@@ -1,0 +1,307 @@
+.seccion-historial {
+  margin-bottom: 18px;
+}
+
+.historial-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.historial-titulo-grupo {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ayuda-clic {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.historial-acciones {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-limpiar-historial {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.btn-limpiar-historial[hidden] {
+  display: none;
+}
+
+.btn-limpiar-historial:hover,
+.btn-limpiar-historial:focus-visible {
+  border-color: var(--color-danger-border);
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger-text);
+  outline: none;
+}
+
+.btn-exportar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.btn-exportar[hidden] {
+  display: none;
+}
+
+.btn-exportar:hover,
+.btn-exportar:focus-visible {
+  border-color: var(--color-accent-border);
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  outline: none;
+}
+
+.contenedor-tabla {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 290px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.contenedor-tabla[hidden] {
+  display: none;
+}
+
+#tabla-historial {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#tabla-historial thead {
+  position: sticky;
+  top: 0;
+  background-color: var(--color-surface-elevated);
+  z-index: 1;
+}
+
+#tabla-historial th,
+#tabla-historial td {
+  padding: 9px 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+#tabla-historial th {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+#tabla-historial th.col-vars,
+#tabla-historial td.celda-variables {
+  text-align: left;
+  padding-left: 1.5rem;
+}
+
+#tabla-historial th.col-acciones,
+#tabla-historial td.celda-acciones {
+  text-align: center;
+  width: 76px;
+}
+
+#tabla-historial tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tr.fila-historial {
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+tr.fila-historial:hover {
+  background-color: var(--color-surface-hover);
+}
+
+tr.fila-historial.activa {
+  background-color: var(--color-accent-soft);
+}
+
+.celda-calculada {
+  color: var(--color-result);
+  font-weight: 700;
+}
+
+.celda-calculada.es-extrapolacion {
+  color: var(--color-warning-text);
+}
+
+.tag-extrap {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 5px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-warning-border);
+  background-color: var(--color-warning-soft);
+  color: var(--color-warning-text);
+  font-size: 0.66rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.celda-variables {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.grupo-acciones-fila {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.btn-fila-accion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.btn-fila-cargar:hover,
+.btn-fila-cargar:focus-visible {
+  background-color: var(--color-accent-soft);
+  border-color: var(--color-accent-border);
+  color: var(--color-accent-text);
+  outline: none;
+}
+
+.btn-fila-borrar:hover,
+.btn-fila-borrar:focus-visible {
+  background-color: var(--color-danger-soft);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+  outline: none;
+}
+
+.mensaje-vacio {
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+  padding: 14px 8px;
+}
+
+.mensaje-vacio[hidden] {
+  display: none;
+}
+
+/* On-demand comparison drawer inside History card */
+.panel-comparacion {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-elevated);
+}
+
+.panel-comparacion[hidden] {
+  display: none;
+}
+
+.comparacion-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.comparacion-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.comparacion-titulo {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.comparacion-ejes {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.btn-cerrar-comp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.btn-cerrar-comp:hover,
+.btn-cerrar-comp:focus-visible {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+  outline: none;
+}
+
+.grafica-comparacion-wrapper {
+  position: relative;
+  width: 100%;
+  height: 240px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}

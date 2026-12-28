@@ -1,0 +1,328 @@
+---
+import '../styles/linear-calculator.css';
+import '../styles/linear-result.css';
+import '../styles/linear-history.css';
+
+const { dict } = Astro.props;
+const calc = dict.calculator;
+const clientJson = JSON.stringify(calc.client);
+---
+
+<section class="layout-calculadora" aria-labelledby="calc-heading">
+  <div class="tarjeta">
+    <div class="calc-cabecera">
+      <h2 id="calc-heading">{calc.calcTitle}</h2>
+      <button type="button" id="btn-ejemplo" class="btn-ejemplo">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polygon points="5 3 19 12 5 21 5 3" />
+        </svg>
+        <span>{calc.btnExample}</span>
+      </button>
+    </div>
+
+    <p class="subtitulo">{calc.calcSub}</p>
+
+    <div class="tabla-interpolacion">
+      <div class="fila-cabecera">
+        <span aria-hidden="true"></span>
+        <div class="celda-cabecera">
+          <span class="vista-variable" data-axis-view="X">
+            <span class="lbl-x">X</span>
+            <button
+              type="button"
+              class="btn-icono"
+              data-axis-edit="X"
+              title={calc.editVarTitleX}
+              aria-label={calc.editVarTitleX}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+            </button>
+          </span>
+          <span class="editor-variable" data-axis-editor="X" hidden>
+            <input
+              type="text"
+              class="input-variable"
+              data-axis-input="X"
+              maxlength="32"
+              aria-label={calc.editVarTitleX}
+            />
+            <button
+              type="button"
+              class="btn-icono btn-var-confirmar"
+              data-axis-confirm="X"
+              title={calc.confirmVarLabel}
+              aria-label={calc.confirmVarLabel}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="btn-icono btn-var-cancelar"
+              data-axis-cancel="X"
+              title={calc.cancelVarLabel}
+              aria-label={calc.cancelVarLabel}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </span>
+        </div>
+
+        <div class="celda-cabecera">
+          <span class="vista-variable" data-axis-view="Y">
+            <span class="lbl-y">Y</span>
+            <button
+              type="button"
+              class="btn-icono"
+              data-axis-edit="Y"
+              title={calc.editVarTitleY}
+              aria-label={calc.editVarTitleY}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+            </button>
+          </span>
+          <span class="editor-variable" data-axis-editor="Y" hidden>
+            <input
+              type="text"
+              class="input-variable"
+              data-axis-input="Y"
+              maxlength="32"
+              aria-label={calc.editVarTitleY}
+            />
+            <button
+              type="button"
+              class="btn-icono btn-var-confirmar"
+              data-axis-confirm="Y"
+              title={calc.confirmVarLabel}
+              aria-label={calc.confirmVarLabel}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="btn-icono btn-var-cancelar"
+              data-axis-cancel="Y"
+              title={calc.cancelVarLabel}
+              aria-label={calc.cancelVarLabel}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </span>
+        </div>
+      </div>
+
+      <!-- Row 1: Endpoint 1 (X₁, Y₁) -->
+      <div class="fila-datos">
+        <span class="etiqueta-fila" aria-hidden="true">{calc.rowLabels.p1}</span>
+        <div class="campo-wrapper" data-field-wrap="x1">
+          <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="x1" class="input-numerico" placeholder="X₁" aria-label={`${calc.inputLabelPrefix} X1`} />
+          <span class="etiqueta-objetivo" aria-hidden="true">{calc.targetLabel}</span>
+        </div>
+        <div class="campo-wrapper" data-field-wrap="y1">
+          <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="y1" class="input-numerico" placeholder="Y₁" aria-label={`${calc.inputLabelPrefix} Y1`} />
+          <span class="etiqueta-objetivo" aria-hidden="true">{calc.targetLabel}</span>
+        </div>
+      </div>
+
+      <!-- Row 2 (Middle): Query point (X, Y) mapped to x3 / y3 -->
+      <div class="fila-datos fila-datos-central">
+        <span class="etiqueta-fila" aria-hidden="true">{calc.rowLabels.target}</span>
+        <div class="campo-wrapper" data-field-wrap="x3">
+          <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="x3" class="input-numerico" placeholder="X" aria-label={`${calc.inputLabelPrefix} X`} />
+          <span class="etiqueta-objetivo" aria-hidden="true">{calc.targetLabel}</span>
+        </div>
+        <div class="campo-wrapper" data-field-wrap="y3">
+          <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="y3" class="input-numerico" placeholder="Y" aria-label={`${calc.inputLabelPrefix} Y`} />
+          <span class="etiqueta-objetivo" aria-hidden="true">{calc.targetLabel}</span>
+        </div>
+      </div>
+
+      <!-- Row 3: Endpoint 2 (X₂, Y₂) -->
+      <div class="fila-datos">
+        <span class="etiqueta-fila" aria-hidden="true">{calc.rowLabels.p2}</span>
+        <div class="campo-wrapper" data-field-wrap="x2">
+          <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="x2" class="input-numerico" placeholder="X₂" aria-label={`${calc.inputLabelPrefix} X2`} />
+          <span class="etiqueta-objetivo" aria-hidden="true">{calc.targetLabel}</span>
+        </div>
+        <div class="campo-wrapper" data-field-wrap="y2">
+          <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" id="y2" class="input-numerico" placeholder="Y₂" aria-label={`${calc.inputLabelPrefix} Y2`} />
+          <span class="etiqueta-objetivo" aria-hidden="true">{calc.targetLabel}</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="mensaje-error" class="alerta-inline" role="alert" aria-live="polite" hidden></div>
+
+    <div class="acciones-calc">
+      <button type="button" id="btn-calcular" class="btn-calcular">{calc.btnCalc}</button>
+      <button type="button" id="btn-nuevo-punto" class="btn-secundario">{calc.btnNewPoint}</button>
+      <button type="button" id="btn-limpiar-todo" class="btn-secundario">{calc.btnClearAll}</button>
+    </div>
+
+    <div id="tarjeta-resultado" class="tarjeta-resultado" aria-live="polite" hidden>
+      <div class="resultado-superior">
+        <div class="resultado-valor-grupo">
+          <p id="resultado-valor" class="resultado-valor"></p>
+          <span id="insignia-extrapolacion" class="insignia-extrap" hidden>{calc.extrapolationBadge}</span>
+        </div>
+
+        <div class="resultado-controles">
+          <div class="grupo-precision" role="group" aria-label={calc.precisionLabel}>
+            <button type="button" class="btn-precision" data-precision="2" aria-pressed="false">2</button>
+            <button type="button" class="btn-precision" data-precision="4" aria-pressed="true">4</button>
+            <button type="button" class="btn-precision" data-precision="6" aria-pressed="false">6</button>
+          </div>
+          <button type="button" id="btn-copiar" class="btn-copiar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span id="texto-copiar">{calc.copyLabel}</span>
+          </button>
+        </div>
+      </div>
+
+      <details id="sustitucion-details" class="sustitucion-details">
+        <summary>{calc.substitutionSummary}</summary>
+        <div id="sustitucion-cuerpo" class="sustitucion-cuerpo"></div>
+      </details>
+    </div>
+  </div>
+
+  <div class="tarjeta tarjeta-grafica">
+    <div class="grafica-cabecera">
+      <h2>{calc.chartTitle}</h2>
+      <span class="grafica-sub">{calc.chartSub}</span>
+    </div>
+    <div class="grafica-wrapper">
+      <canvas id="lienzoGrafica"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="tarjeta seccion-historial" aria-labelledby="hist-heading">
+  <div class="historial-cabecera">
+    <div class="historial-titulo-grupo">
+      <h2 id="hist-heading">{calc.histTitle}</h2>
+      <span class="ayuda-clic">{calc.histHelp}</span>
+    </div>
+    <div class="historial-acciones">
+      <button
+        type="button"
+        id="btn-limpiar-historial"
+        class="btn-limpiar-historial"
+        aria-label={calc.clearHistoryAria}
+        hidden
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="3 6 5 6 21 6" />
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        </svg>
+        <span>{calc.btnClearHistory}</span>
+      </button>
+      <button type="button" id="btn-exportar" class="btn-exportar" hidden>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>{calc.btnExport}</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="contenedor-tabla" class="contenedor-tabla" hidden>
+    <table id="tabla-historial">
+      <thead>
+        <tr>
+          <th>X₁</th>
+          <th>Y₁</th>
+          <th>X₂</th>
+          <th>Y₂</th>
+          <th>X</th>
+          <th>Y</th>
+          <th class="col-vars">{calc.colVars}</th>
+          <th class="col-acciones">{calc.colActions}</th>
+        </tr>
+      </thead>
+      <tbody id="cuerpo-historial"></tbody>
+    </table>
+  </div>
+
+  <div id="mensaje-historial-vacio" class="mensaje-vacio">{calc.histEmpty}</div>
+
+  <div id="panel-comparacion" class="panel-comparacion" hidden>
+    <div class="comparacion-cabecera">
+      <div class="comparacion-meta">
+        <h3 class="comparacion-titulo">{calc.comparisonTitle}</h3>
+        <span id="comparacion-ejes" class="comparacion-ejes"></span>
+        <span id="comparacion-extrap" class="insignia-extrap" hidden>{calc.extrapolationBadge}</span>
+      </div>
+      <button
+        type="button"
+        id="btn-cerrar-comparacion"
+        class="btn-cerrar-comp"
+        title={calc.closeComparisonLabel}
+        aria-label={calc.closeComparisonLabel}
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+    <div class="grafica-comparacion-wrapper">
+      <canvas id="lienzoGraficaHistorial"></canvas>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="linear-i18n" set:html={clientJson}></script>
+<script>
+  import '../scripts/linear-app.js';
+</script>
